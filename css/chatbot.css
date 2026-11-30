@@ -42,3 +42,13 @@
 @media(max-width:420px){.starwalt-chat-panel{right:0;bottom:0;width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}.starwalt-chat-header{padding-top:max(14px,env(safe-area-inset-top))}.starwalt-chat-form{padding-bottom:max(11px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.starwalt-chat-panel.is-opening,.starwalt-chat-typing i{animation:none}.starwalt-chat-messages{scroll-behavior:auto}}
 @media print{.starwalt-chat-launcher,.starwalt-chat-panel{display:none!important}}
+
+/* AI messenger voice and transcript controls */
+.starwalt-chat-quick .starwalt-chat-tool{background:#eef4ff;border-color:#b9c9e8;color:#0e3f9d}
+.starwalt-chat-quick .starwalt-chat-tool.is-active{background:#0e2552;border-color:#0e2552;color:#fff}
+.starwalt-chat-form:has(.starwalt-chat-voice){grid-template-columns:1fr auto auto}
+.starwalt-chat-voice{width:42px!important;background:#eef4ff!important;color:#163568!important;border:1px solid #c4d2ea!important;font-size:17px!important}
+.starwalt-chat-voice:hover,.starwalt-chat-voice:focus-visible{border-color:#1d5cff!important;color:#1d5cff!important}
+.starwalt-chat-voice.is-listening{background:#fee2e2!important;border-color:#ef4444!important;color:#dc2626!important;animation:starwalt-listening 1s infinite}
+@keyframes starwalt-listening{50%{box-shadow:0 0 0 7px rgba(239,68,68,.12)}}
+@media(prefers-reduced-motion:reduce){.starwalt-chat-voice.is-listening{animation:none}}
