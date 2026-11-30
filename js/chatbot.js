@@ -228,3 +228,160 @@
     }, 4500);
   });
 })();
+
+/* Voice, spoken replies and transcript tools */
+(() => {
+  'use strict';
+  const ready = (fn) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn();
+  ready(() => {
+    const panel = document.getElementById('starwalt-chat-panel');
+    if (!panel || panel.dataset.enhanced === 'true') return;
+    panel.dataset.enhanced = 'true';
+
+    const messages = panel.querySelector('[data-chat-messages]');
+    const quick = panel.querySelector('[data-chat-quick]');
+    const form = panel.querySelector('[data-chat-form]');
+    const input = panel.querySelector('[data-chat-input]');
+    const privacy = panel.querySelector('.starwalt-chat-privacy');
+    if (!messages || !quick || !form || !input) return;
+
+    let speechEnabled = false;
+    let recognition = null;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const transcript = () => [...messages.querySelectorAll('.starwalt-chat-message')].map((row) => {
+      const copy = row.querySelector('.starwalt-chat-bubble > span');
+      if (!copy) return '';
+      const role = row.classList.contains('user') ? 'Visitor' : 'Starwalt Assistant';
+      return role + ': ' + copy.textContent.trim();
+    }).filter(Boolean).join('\n\n');
+
+    const feedback = (button, temporary, original) => {
+      button.textContent = temporary;
+      window.setTimeout(() => { button.textContent = original; }, 1600);
+    };
+
+    const copyTranscript = async (button) => {
+      const text = transcript();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        feedback(button, 'Chat copied', 'Copy chat');
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        feedback(button, 'Chat copied', 'Copy chat');
+      }
+    };
+
+    const downloadTranscript = (button) => {
+      const text = transcript();
+      if (!text) return;
+      const heading = 'STARWALT AI ASSISTANT CONVERSATION\nSaved: ' + new Date().toLocaleString('en-IN') + '\n\n';
+      const blob = new Blob([heading + text], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'starwalt-assistant-conversation.txt';
+      link.click();
+      URL.revokeObjectURL(url);
+      feedback(button, 'Chat saved', 'Save chat');
+    };
+
+    const createQuickTool = (label, action, title) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'starwalt-chat-tool';
+      button.textContent = label;
+      if (title) button.title = title;
+      button.addEventListener('click', () => action(button));
+      return button;
+    };
+
+    const copyButton = createQuickTool('Copy chat', copyTranscript, 'Copy this conversation');
+    const saveButton = createQuickTool('Save chat', downloadTranscript, 'Download this conversation');
+    const speakButton = createQuickTool('Read replies', (button) => {
+      speechEnabled = !speechEnabled;
+      button.classList.toggle('is-active', speechEnabled);
+      button.setAttribute('aria-pressed', String(speechEnabled));
+      button.textContent = speechEnabled ? 'Stop reading' : 'Read replies';
+      if (!speechEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }, 'Read assistant replies aloud');
+    speakButton.setAttribute('aria-pressed', 'false');
+
+    quick.prepend(speakButton, saveButton, copyButton);
+
+    if ('speechSynthesis' in window) {
+      new MutationObserver((changes) => {
+        if (!speechEnabled) return;
+        changes.forEach((change) => {
+          change.addedNodes.forEach((node) => {
+            if (!(node instanceof HTMLElement) || !node.classList.contains('assistant')) return;
+            const text = node.querySelector('.starwalt-chat-bubble > span')?.textContent.trim();
+            if (!text) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = /[\u0B80-\u0BFF]/.test(text) ? 'ta-IN' : 'en-IN';
+            utterance.rate = .96;
+            window.speechSynthesis.speak(utterance);
+          });
+        });
+      }).observe(messages, {childList:true});
+    } else {
+      speakButton.hidden = true;
+    }
+
+    if (Recognition) {
+      const voiceButton = document.createElement('button');
+      voiceButton.type = 'button';
+      voiceButton.className = 'starwalt-chat-voice';
+      voiceButton.setAttribute('aria-label', 'Speak your message');
+      voiceButton.title = 'Speak your message';
+      voiceButton.textContent = '🎙';
+      form.insertBefore(voiceButton, form.querySelector('button[type="submit"]'));
+
+      recognition = new Recognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      voiceButton.addEventListener('click', () => {
+        try {
+          recognition.start();
+          voiceButton.classList.add('is-listening');
+          voiceButton.textContent = '●';
+          voiceButton.setAttribute('aria-label', 'Listening');
+        } catch {
+          recognition.stop();
+        }
+      });
+
+      recognition.addEventListener('result', (event) => {
+        input.value = event.results[0][0].transcript;
+        input.focus();
+      });
+      const stopListening = () => {
+        voiceButton.classList.remove('is-listening');
+        voiceButton.textContent = '🎙';
+        voiceButton.setAttribute('aria-label', 'Speak your message');
+      };
+      recognition.addEventListener('end', stopListening);
+      recognition.addEventListener('error', stopListening);
+
+      if (privacy) privacy.textContent += ' Voice recognition is handled by your browser or device.';
+    }
+
+    panel.querySelector('[data-chat-close]')?.addEventListener('click', () => {
+      if (recognition) {
+        try { recognition.stop(); } catch {}
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+  });
+})();
