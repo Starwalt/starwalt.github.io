@@ -1,0 +1,7 @@
+const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('#nav');
+menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+const message=document.querySelector('#activity-message'),stars=[...document.querySelectorAll('.star-game button')],reset=document.querySelector('#reset-game');
+function play(button){stars.forEach(s=>s.disabled=true);if(button.dataset.answer==='yes'){message.textContent='Wonderful! You found the yellow star! ⭐';button.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:600})}else{message.textContent='Good try! Look for the bright yellow star.';button.disabled=false;stars.find(s=>s.dataset.answer==='yes').disabled=false}}
+stars.forEach(s=>s.addEventListener('click',()=>play(s)));reset.addEventListener('click',()=>{stars.forEach(s=>s.disabled=false);message.textContent='Tap a star to play.'});
+document.querySelector('#year').textContent=new Date().getFullYear();
