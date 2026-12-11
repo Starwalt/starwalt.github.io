@@ -175,7 +175,7 @@
   }
   function renderMemory() {
     panel.innerHTML = '';
-    panelHeader('5–7 years · Find the matching pairs', currentGame.title, {label:'Memory game progress',value:memoryState ? memoryState.matched.length/6*100 : 0});
+    panelHeader('5–7 years · Find the matching pairs', currentGame.title, {label:'Memory game progress',value:memoryState ? memoryState.matched.length/8*100 : 0});
     if (!memoryState) memoryState = {cards:['🐰','🦁','⭐','🐰','🐘','🦁','⭐','🐘'],open:[],matched:[],moves:0};
     const hint = document.createElement('p'); hint.className = 'game-feedback'; hint.textContent = `${memoryState.moves} turns · ${memoryState.matched.length / 2} of 4 pairs found`;
     const board = document.createElement('div'); board.className = 'memory-board'; board.setAttribute('role','group'); board.setAttribute('aria-label','Memory cards');
@@ -206,7 +206,6 @@
     } else renderMemory();
   }
   function finishGame() {
-    const stars = Math.max(1,Math.min(3,Math.ceil(correctCount / (currentGame?.rounds?.length || 4) * 3)));
     if (currentGame.kind === 'memory') { correctCount = 4; }
     const earned = Math.max(1,Math.min(3,Math.ceil(correctCount / (currentGame.rounds?.length || 4) * 3)));
     const old = saved.completed?.[currentGame.id] || 0;
