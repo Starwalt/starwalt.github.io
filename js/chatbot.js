@@ -272,7 +272,7 @@
     const transcript = () => [...messages.querySelectorAll('.starwalt-chat-message')].map((row) => {
       const copy = row.querySelector('.starwalt-chat-bubble > span');
       if (!copy) return '';
-      const role = row.classList.contains('user') ? 'Visitor' : 'Starwalt Assistant';
+      const role = row.classList.contains('user') ? 'Visitor' : 'STARWALT Support';
       return role + ': ' + copy.textContent.trim();
     }).filter(Boolean).join('\n\n');
 
@@ -303,7 +303,7 @@
     const downloadTranscript = (button) => {
       const text = transcript();
       if (!text) return;
-      const heading = 'STARWALT AI ASSISTANT CONVERSATION\nSaved: ' + new Date().toLocaleString('en-IN') + '\n\n';
+      const heading = 'STARWALT SUPPORT CONVERSATION\nSaved: ' + new Date().toLocaleString('en-IN') + '\n\n';
       const blob = new Blob([heading + text], {type:'text/plain'});
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
