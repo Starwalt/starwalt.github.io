@@ -9,7 +9,7 @@
     launcher.id = 'starwalt-chat-launcher';
     launcher.className = 'starwalt-chat-launcher';
     launcher.type = 'button';
-    launcher.setAttribute('aria-label', 'Open Starwalt AI Assistant');
+    launcher.setAttribute('aria-label', 'Open STARWALT Support');
     launcher.setAttribute('aria-expanded', 'false');
     launcher.setAttribute('aria-controls', 'starwalt-chat-panel');
     launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 7 9Zm5 0a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 12 9Zm5 0a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 17 9Z"/></svg><span class="starwalt-chat-badge" hidden>1</span>';
@@ -19,20 +19,20 @@
     panel.className = 'starwalt-chat-panel';
     panel.hidden = true;
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Starwalt AI Assistant');
+    panel.setAttribute('aria-label', 'STARWALT Support Chat');
     panel.innerHTML =
       '<header class="starwalt-chat-header">' +
         '<div class="starwalt-chat-avatar" aria-hidden="true">SW</div>' +
-        '<div class="starwalt-chat-title"><strong>Starwalt AI Assistant</strong><span>Automated guide · ready to help</span></div>' +
+        '<div class="starwalt-chat-title"><strong>STARWALT Support</strong><span>Support guide · based on published information</span></div>' +
         '<button type="button" data-chat-clear aria-label="Clear conversation" title="Clear conversation">↻</button>' +
         '<button type="button" data-chat-close aria-label="Close assistant" title="Close">×</button>' +
       '</header>' +
       '<div class="starwalt-chat-messages" data-chat-messages aria-live="polite" aria-relevant="additions"></div>' +
       '<div class="starwalt-chat-quick" data-chat-quick aria-label="Suggested questions"></div>' +
       '<form class="starwalt-chat-form" data-chat-form>' +
-        '<input data-chat-input type="text" maxlength="300" autocomplete="off" placeholder="Ask about websites, marketing or training…" aria-label="Message Starwalt assistant">' +
+        '<input data-chat-input type="text" maxlength="300" autocomplete="off" placeholder="Ask about maintenance, website issues or Academy…" aria-label="Message Starwalt assistant">' +
         '<button type="submit" aria-label="Send message">➤</button>' +
-        '<p class="starwalt-chat-privacy">Automated website assistant. Messages stay on this device and are not sent to Starwalt unless you choose WhatsApp.</p>' +
+        '<p class="starwalt-chat-privacy">This chat is kept in this page session. Nothing is sent to STARWALT unless you choose WhatsApp. Don’t share passwords, OTPs or payment details.</p>' +
       '</form>';
 
     document.body.append(launcher, panel);
@@ -46,11 +46,11 @@
     let greeted = false;
 
     const quickItems = [
-      ['Website design', 'I need a business website'],
-      ['Digital marketing', 'Tell me about digital marketing'],
-      ['Tech training', 'What training courses are available?'],
-      ['Pricing', 'Show website packages and pricing'],
-      ['Talk to a person', 'I want to talk to a person']
+      ['Website maintenance', 'What does website maintenance cover?'],
+      ['Request a change', 'How do I request a website change?'],
+      ['Site down / hosting', 'My website is down or has a hosting problem'],
+      ['Academy questions', 'What Academy courses are listed?'],
+      ['Talk to support', 'I want to contact support']
     ];
 
     const time = () => new Intl.DateTimeFormat('en-IN', {hour: 'numeric', minute: '2-digit'}).format(new Date());
@@ -107,37 +107,57 @@
 
     const replyFor = (raw) => {
       const q = raw.toLowerCase();
-      if (/\b(hello|hi|hey|vanakkam|வணக்கம்)\b/.test(q)) {
-        return {text: 'Hello! I can help you choose a Starwalt service, course, business tool, or the best way to contact our team.', links:[{label:'View services',href:'#services'},{label:'WhatsApp',href:whatsapp('Hello STARWALT COMPANY, I would like to know more about your services.'),external:true}]};
+      const contactLinks = [
+        {label:'Call +91 86680 98213',href:'tel:+918668098213'},
+        {label:'WhatsApp Support',href:whatsapp('Hello STARWALT Support, I need help with a website or Academy question.'),external:true},
+        {label:'Contact section',href:'#contact'}
+      ];
+      const routeToHuman = (reason) => ({
+        text: reason + ' Please contact the STARWALT team directly. I can’t confirm a response or resolution time. Don’t send passwords, OTPs, payment-card details, or private documents.',
+        links: contactLinks
+      });
+
+      if (/\\b(hello|hi|hey|vanakkam|வணக்கம்)\\b/.test(q)) {
+        return {text:'Hello! I can help with website maintenance, change requests, basic website issues, and general Academy information. For urgent or sensitive matters, contact the team directly. Please don’t share passwords, OTPs, or payment details here.',links:[{label:'Website maintenance',href:'#services'},{label:'Contact support',href:whatsapp('Hello STARWALT Support, I need help.'),external:true}]};
       }
-      if (/website|web design|web development|ecommerce|e-commerce|online store/.test(q)) {
-        return {text: 'Starwalt builds mobile-friendly business websites and e-commerce experiences. A useful next step is to prepare your requirements, then request a consultation or quote.', links:[{label:'Website services',href:'#services'},{label:'Build requirements brief',href:'#tool-requirements-brief'},{label:'Get a quote',href:'#contact'}]};
+
+      if (/\\b(complaint|complain|refund|billing|invoice|payment dispute|legal|lawyer|security|hacked|hack|breach|data leak|privacy|delete my data|personal data|account access|account ownership|urgent|emergency|angry)\\b/.test(q)) {
+        return routeToHuman('This request needs a person from STARWALT to review it.');
       }
-      if (/digital marketing|social media|instagram|facebook|content/.test(q)) {
-        return {text: 'We can help with digital campaigns, social content planning, local visibility and practical growth systems. You can start with the free content planner or discuss your goal with the team.', links:[{label:'7-day content planner',href:'#tool-content-planner'},{label:'Campaign planner',href:'#campaign-builder'},{label:'Discuss on WhatsApp',href:whatsapp('Hello STARWALT COMPANY, I need help with digital marketing.'),external:true}]};
+
+      if (/\\b(down|outage|not loading|won't load|cannot load|unavailable|site is down|website is down|server error|hosting issue|domain issue|dns|ssl error)\\b/.test(q)) {
+        return {text:'A site-down, hosting, or domain problem needs a person to investigate. Send the public website URL, the error you see, and when it began. Don’t send hosting passwords, OTPs, or account screenshots. I can’t diagnose the cause or promise a fix time.',links:contactLinks};
       }
-      if (/seo|google|map|local search|ranking/.test(q)) {
-        return {text: 'For local search, begin with your Google Business Profile, consistent contact details, service-and-location content, reviews and recent photos. The Local SEO checker will show the next priorities.', links:[{label:'Open Local SEO checker',href:'#tool-local-seo'},{label:'SEO services',href:'#services'}]};
+
+      if (/\\b(hours|business hours|working hours|response time|reply time|when will you reply|how soon|support time)\\b/.test(q)) {
+        return routeToHuman('I don’t have approved support hours or response-time wording to confirm.');
       }
-      if (/training|course|learn|java|spring|coding|internship/.test(q)) {
-        return {text: 'Starwalt offers practical technology learning paths, including web development, Java and Spring Boot, mobile, digital marketing, and AI automation topics. Build a learning roadmap or ask about the right batch.', links:[{label:'Training programmes',href:'#training'},{label:'Learning roadmap',href:'#roadmap-builder'},{label:'Ask about training',href:whatsapp('Hello STARWALT COMPANY, I want details about tech training.'),external:true}]};
+
+      if (/\\b(certificate|certification|missed class|missed classes|recording|recordings|course access|login|enrol|enroll|batch|schedule|class time|withdraw|withdrawal|attendance|course fee|academy fee)\\b/.test(q)) {
+        return routeToHuman('I don’t have approved details for this Academy or account-specific question.');
       }
-      if (/price|pricing|package|cost|budget|quote/.test(q)) {
-        return {text: 'Project cost depends on scope, pages, integrations, content and support. Review the package section or build a requirements brief so the team can provide a clearer estimate.', links:[{label:'View packages',href:'#pricing'},{label:'Requirements brief',href:'#tool-requirements-brief'},{label:'Request quote',href:'#contact'}]};
+
+      if (/\\b(academy|course|courses|training|learn|java|backend|android|mobile|cloud|artificial intelligence|\\bai\\b)\\b/.test(q)) {
+        return {text:'The STARWALT website lists learning in web development, Java and backend fundamentals, Android and mobile-app basics, cloud, AI tools, and digital skills. I don’t have confirmed schedules, access, certificate, fee, or missed-class details; please ask the team about those.',links:[{label:'View Training',href:'#training'},{label:'Ask STARWALT',href:whatsapp('Hello STARWALT Support, I have a question about STARWALT Academy.'),external:true}]};
       }
-      if (/ai|automation|chatbot|workflow/.test(q)) {
-        return {text: 'Starwalt can help plan practical AI and automation workflows. Start by identifying the current process, inputs, decisions, human review points and expected outcome.', links:[{label:'AI and automation services',href:'#services'},{label:'Start consultation',href:whatsapp('Hello STARWALT COMPANY, I want to discuss AI and automation for my business.'),external:true}]};
+
+      if (/\\b(maintenance|maintain|support|content update|performance check|technical support)\\b/.test(q)) {
+        return {text:'The website says maintenance can cover content updates, performance checks, and ongoing technical support. Exact scope needs confirmation. For a change request, include the public website URL, page, and requested change. Never send passwords or OTPs.',links:[{label:'Maintenance services',href:'#services'},{label:'Request support',href:whatsapp('Hello STARWALT Support, I have a website maintenance question.'),external:true}]};
       }
-      if (/tool|calculator|planner|checklist/.test(q)) {
-        return {text: 'The Starwalt toolbox includes website, marketing, sales, operations and support tools. Search the directory or use its smart recommender.', links:[{label:'Open business tools',href:'#business-tools'},{label:'Find the right tool',href:'#business-tools'}]};
+
+      if (/\\b(change|edit|update|replace|add|remove|fix|modify|new page|photo|image|text|content)\\b/.test(q)) {
+        return {text:'To request a website change, share the public website URL, the page or section, and the exact change you want. The team will confirm the scope; this chat can’t promise a completion date. Don’t share passwords or OTPs.',links:[{label:'Request a change',href:whatsapp('Hello STARWALT Support, I would like to request a website change. Website URL: ___. Page/section: ___. Requested change: ___.'),external:true},{label:'Contact section',href:'#contact'}]};
       }
-      if (/human|person|call|contact|whatsapp|phone|agent/.test(q)) {
-        return {text: 'You can speak with the Starwalt team by phone or WhatsApp. Share your goal, preferred timeline and the best time to contact you.', links:[{label:'Call +91 86680 98213',href:'tel:+918668098213'},{label:'Open WhatsApp',href:whatsapp('Hello STARWALT COMPANY, I would like to speak with your team.'),external:true},{label:'Contact section',href:'#contact'}]};
+
+      if (/\\b(website|webpage|page|form|contact form|broken link|mobile layout|display)\\b/.test(q)) {
+        return {text:'I can help with general website questions. For a specific issue, send the public page URL, what you expected, and what happened. If the site is unavailable or the issue is urgent, contact the team directly. Don’t send login details.',links:[{label:'Contact support',href:whatsapp('Hello STARWALT Support, I have a website issue. Public page URL: ___. What I see: ___.'),external:true},{label:'Contact section',href:'#contact'}]};
       }
-      if (/time|how long|timeline|delivery/.test(q)) {
-        return {text: 'A typical small-business website may take around 2–4 weeks after content and approvals are available. Complex integrations or e-commerce can require more planning. Confirm the exact timeline with the team.', links:[{label:'Project timeline tools',href:'#business-tools'},{label:'Ask the team',href:whatsapp('Hello STARWALT COMPANY, I want to discuss a project timeline.'),external:true}]};
+
+      if (/\\b(human|person|call|contact|whatsapp|phone|agent)\\b/.test(q)) {
+        return {text:'You can contact the STARWALT team by phone or WhatsApp. Please share only the information needed to explain your question.',links:contactLinks};
       }
-      return {text: 'I can help with Starwalt websites, digital marketing, SEO, technology training, AI automation, pricing, business tools, or contacting the team. Try one of those topics, or send your requirement through WhatsApp.', links:[{label:'View all services',href:'#services'},{label:'Business tools',href:'#business-tools'},{label:'WhatsApp requirement',href:whatsapp('Hello STARWALT COMPANY, my requirement is: ' + raw),external:true}]};
+
+      return {text:'I don’t have a confirmed answer for that. Please contact the STARWALT team and include the public page URL and a short description. For complaints, billing, privacy, security, outages, or urgent issues, contact a person directly. Don’t share passwords, OTPs, or payment details.',links:contactLinks};
     };
 
     const send = (text) => {
@@ -171,7 +191,7 @@
     const greet = () => {
       if (greeted) return;
       greeted = true;
-      addMessage('assistant', 'Hi! I’m the Starwalt AI Assistant. What would you like help with today?', [
+      addMessage('assistant', 'Hi! I’m the STARWALT Support. What would you like help with today?', [
         {label:'Explore services',href:'#services'},
         {label:'Find a free tool',href:'#business-tools'}
       ]);
