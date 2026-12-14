@@ -30,7 +30,7 @@
       '<div class="starwalt-chat-messages" data-chat-messages aria-live="polite" aria-relevant="additions"></div>' +
       '<div class="starwalt-chat-quick" data-chat-quick aria-label="Suggested questions"></div>' +
       '<form class="starwalt-chat-form" data-chat-form>' +
-        '<input data-chat-input type="text" maxlength="300" autocomplete="off" placeholder="Ask about maintenance, website issues or Academy…" aria-label="Message Starwalt assistant">' +
+        '<input data-chat-input type="text" maxlength="300" autocomplete="off" placeholder="Ask about maintenance, website issues or Academy…" aria-label="Message STARWALT Support">' +
         '<button type="submit" aria-label="Send message">➤</button>' +
         '<p class="starwalt-chat-privacy">This chat is kept in this page session. Nothing is sent to STARWALT unless you choose WhatsApp. Don’t share passwords, OTPs or payment details.</p>' +
       '</form>';
@@ -130,7 +130,7 @@
       }
 
       if (/\b(hours|business hours|working hours|response time|reply time|when will you reply|how soon|support time)\b/.test(q)) {
-        return routeToHuman('I don’t have approved support hours or response-time wording to confirm.');
+        return routeToHuman('The website lists business hours as Monday–Saturday, 9:00 AM–7:00 PM IST. It does not state a guaranteed response or resolution time.');
       }
 
       if (/\b(certificate|certification|missed class|missed classes|recording|recordings|course access|login|enrol|enroll|batch|schedule|class time|withdraw|withdrawal|attendance|course fee|academy fee)\b/.test(q)) {
@@ -191,9 +191,9 @@
     const greet = () => {
       if (greeted) return;
       greeted = true;
-      addMessage('assistant', 'Hi! I’m the STARWALT Support. What would you like help with today?', [
-        {label:'Explore services',href:'#services'},
-        {label:'Find a free tool',href:'#business-tools'}
+      addMessage('assistant', 'Hello! I’m the STARWALT Support Guide. What do you need help with?', [
+        {label:'Website maintenance',href:'#services'},
+        {label:'Contact support',href:whatsapp('Hello STARWALT Support, I need help.'),external:true}
       ]);
     };
 
@@ -224,7 +224,7 @@
     };
 
     const track = (eventName, label) => {
-      if (typeof window.gtag === 'function') window.gtag('event', eventName, {event_category:'starwalt_assistant', event_label:label});
+      if (typeof window.gtag === 'function') window.gtag('event', eventName, {event_category:'starwalt_support_chat', event_label:label});
     };
 
     launcher.addEventListener('click', () => panel.hidden ? openChat() : closeChat());
@@ -308,7 +308,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'starwalt-assistant-conversation.txt';
+      link.download = 'starwalt-support-conversation.txt';
       link.click();
       URL.revokeObjectURL(url);
       feedback(button, 'Chat saved', 'Save chat');
