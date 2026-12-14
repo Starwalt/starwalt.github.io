@@ -122,7 +122,9 @@
   const source = params.get('utm_source');
   const expectedSourceByCampaign = new Map([
     ['healthcare_demo', 'starwalt_healthcare'],
-    ['retail_demo', 'starwalt_retail']
+    ['healthcare_proposal', 'starwalt_healthcare'],
+    ['retail_demo', 'starwalt_retail'],
+    ['retail_demo_hero', 'starwalt_retail']
   ]);
   if (params.get('utm_medium') !== 'referral' ||
       expectedSourceByCampaign.get(params.get('utm_campaign')) !== source) return;
