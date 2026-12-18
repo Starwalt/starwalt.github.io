@@ -344,3 +344,21 @@ body.tool-reduce-motion .business-tools *,body.tool-reduce-motion .business-tool
 .pwa-tools-status span.is-offline::before{background:#d97706}
 .pwa-tools-status button{font-size:.82rem}
 @media (max-width:520px){.pwa-tools-status{display:grid;grid-template-columns:1fr}.pwa-tools-status>*{width:100%;justify-content:center}}
+
+@media (min-width: 821px) {
+  body > header {
+    height: auto;
+    min-height: 84px;
+    gap: 24px;
+    padding-block: 10px;
+  }
+  body > header > .brand {
+    flex: none;
+  }
+  body > header > nav {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 16px;
+  }
+}
