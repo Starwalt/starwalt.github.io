@@ -1,0 +1,25 @@
+(function(root){'use strict';
+const $=id=>document.getElementById(id),el=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e},btn=(t,fn)=>{const e=el('button',t);e.type='button';e.onclick=fn;return e},money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+function list(id,items,empty){$(id).replaceChildren(...(items.length?items:[el('p',empty)]))}
+function card(title,detail,...actions){const a=el('article');a.className='draft';a.append(el('h3',title),el('p',detail));const row=el('div');row.className='actions';row.append(...actions);a.append(row);return a}
+function bind(change,get,message,today){
+ for(const source of OPS.sources)$('capture-source').append(el('option',source));
+ function form(id,fn){$(id).onsubmit=async e=>{e.preventDefault();if(await change(s=>fn(s,new FormData(e.target))))e.target.reset()}}
+ form('capture-form',(s,f)=>OPS.intake(s,{name:f.get('alias'),service:f.get('service'),source:f.get('source'),consent:f.has('consent'),followup:f.get('followup')}));
+ form('ticket-form',(s,f)=>OPS.ticket(s,{subject:f.get('subject'),summary:f.get('summary')}));
+ form('invoice-form',(s,f)=>OPS.invoice(s,{leadId:f.get('lead'),ref:f.get('ref'),description:f.get('description'),amount:f.get('amount'),due:f.get('due')}));
+ const route=(role,brief)=>{if(!get())return;$('agent').value=role;$('brief').value=brief;$('prompt').value='';$('prompt-form').scrollIntoView();message('Review the non-sensitive brief and build your prompt.')};
+ $('ops-agent-actions').replaceChildren(...[['Copy','Draft an inbound enquiry landing-page headline.'],['Creative','Design a QR enquiry flyer with accessible layout.'],['Funnel','Propose a conversion test for the public enquiry page.'],['Sales','Draft a follow-up checklist for consenting inbound leads.'],['Content','Prepare a bilingual staff training outline.'],['Analytics','Summarize aggregate pipeline and collection metrics supplied by the owner.']].map(([r,b])=>btn(r+' brief',()=>route(r,b))));
+ function downloadInvoice(x){const note='STARWALT COMPANY\nINVOICE DRAFT — verify issuer and tax details before issuing\nReference: '+x.ref+'\nCustomer: '+x.customer+'\nService: '+x.description+'\nAmount: '+money(x.paise/100)+'\nDue: '+x.due+'\nPayment recorded: '+(x.paid?'Yes':'No')+'\nNo payment link or tax certification included.';const u=URL.createObjectURL(new Blob([note],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=u;a.download='starwalt-invoice-draft.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);message('Invoice draft downloaded for manual review.')}
+ const queue=(kind,id)=>change(s=>OPS.draft(s,kind,id)+' draft added to review queue (duplicates skipped).');
+ return {render(s){const m=OPS.metrics(s,today());$('ops-stats').replaceChildren(...[['Payments recorded',money(m.received)],['Outstanding invoices',money(m.outstanding)],['Overdue invoices',money(m.overdue)],['Unresolved support',m.tickets],['SOP checklist',m.trained+'/'+OPS.SOP.length],['Won / all leads',m.wonRate.toFixed(1)+'%']].map(([l,v])=>{const a=el('div');a.className='stat';a.append(el('small',l),el('strong',v));return a}));
+ const sel=$('invoice-lead'),current=sel.value;sel.replaceChildren(el('option','Choose a lead'));sel.options[0].value='';for(const x of s.leads){const o=el('option',x.name);o.value=x.id;sel.append(o)}if(s.leads.some(x=>x.id===current))sel.value=current;
+ list('due-list',s.leads.filter(x=>!['Won','Lost'].includes(x.stage)&&x.followup&&x.followup<=today()).map(x=>card(x.name,x.service+' · due '+x.followup,...(x.consent?[btn('Queue follow-up',()=>queue('followup',x.id))]:[el('span','No contact permission')]))),'No follow-ups due.');
+ list('tickets-list',s.tickets.map(x=>card(x.subject,x.status+' · '+x.summary,...(x.status==='Resolved'?[]:[...(x.sensitive?[]:[btn('Queue acknowledgement',()=>queue('support',x.id))]),btn('Mark resolved',()=>{if(confirm('Confirm this request is resolved?'))change(s=>OPS.resolve(s,x.id))})]))),'No support tickets.');
+ list('invoices-list',s.invoices.map(x=>card(x.ref+' · '+money(x.paise/100),x.customer+' · '+x.description+' · due '+x.due+' · '+(x.paid?'Paid':x.due<today()?'Overdue':'Unpaid'),btn('Download draft',()=>downloadInvoice(x)),...(x.paid?[]:[btn('Queue reminder',()=>queue('reminder',x.id)),btn('Mark received',()=>{if(confirm('Have you independently verified receipt of this payment?'))change(s=>OPS.paid(s,x.id))})]))),'No invoice records.');
+ list('sop-list',OPS.SOP.map(([key,title,en,ta])=>card(title,en,el('p',ta),btn(s.training.includes(key)?'Completed — undo':'Mark completed',()=>change(s=>OPS.train(s,key))))),'');
+ $('ops-breakdown').replaceChildren(el('h3','Lead stages'),...m.byStage.map(([k,v])=>el('p',k+': '+v)),el('h3','Recorded sources'),...m.bySource.map(([k,v])=>el('p',k+': '+v)));
+ },clear(){for(const id of ['due-list','tickets-list','invoices-list','sop-list','ops-stats','ops-breakdown','invoice-lead'])$(id).replaceChildren()}};
+}
+root.OperationsUI={bind};
+})(globalThis);
