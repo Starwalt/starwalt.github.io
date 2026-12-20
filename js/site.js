@@ -21,7 +21,8 @@ document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().get
   const showcaseSource = contactForm.elements.namedItem('showcase_source');
   const showcaseProjectTypes = new Map([
     ['starwalt_healthcare', 'Healthcare website'],
-    ['starwalt_retail', 'Retail or e-commerce storefront']
+    ['starwalt_retail', 'Retail or e-commerce storefront'],
+    ['starwalt_fintech', 'Finance tools or website']
   ]);
   const suggestedProject = showcaseProjectTypes.get(showcaseSource?.value);
   if (projectType && !projectType.value && !Object.hasOwn(saved, 'project_type') && suggestedProject) {
