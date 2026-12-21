@@ -1,14 +1,9 @@
-# Darshan Eeshwar Fitness Android 1.1
+# Darshan Eeshwar Fitness Android 2.0
 
-Personal fitness companion using the phone TYPE_STEP_COUNTER sensor. No Samsung Health or Health Connect dependency, import controls, or health-data read permissions.
+Opt-in, read-only Health Connect integration. Phone steps and the existing journal remain available. Supported daily summaries: steps, distance, exercise duration, active and total calories, sleep duration within the calendar day, average heart rate, average resting heart rate, average weight and hydration. Imported and manual data are separate; no data is written to external apps. A compatible provider such as Samsung Health must publish readings to Health Connect and the user must grant each permission.
 
-## Build
-JDK 17, Gradle 8.11.1, Android SDK 36. Run `gradle -p android/fitness :app:assembleDebug :app:testDebugUnitTest`. GitHub Actions publishes the signed test APK to fitness/downloads. Debug signing keys can differ between builds; sync local pending steps before uninstalling an older build if an update cannot install.
+On the Android dashboard, tap Connect / manage access; choose data types. Sync last 30 days imports available history. Background import runs approximately every six hours when supported and granted, subject to Android scheduling; otherwise open the app to import. Pause stops future health reads, not historical records. Revoke permissions in Android settings. Data unavailable from a provider is not fabricated. Health Connect daily aggregate step count and phone steps are not summed.
 
-## Automatic steps
-After account sign-in, tracking is enabled by default and Android requests Physical activity and notification permission. Permission denial is respected. Resume retries the permission flow. Reopening resumes enabled tracking if permission is already granted. Pause in the app or notification is remembered per account on this phone. Logout stops the service. No third-party health connection is used.
+Existing cloud identity remains device-key based. The Android upgrade attempts to migrate the legacy WebView device key to the STARWALT dashboard using encrypted local native storage. Do not uninstall an older app or clear its data until exported/synced. Desktop browser and app are separate device journals unless the original identity is preserved; no automatic cross-account merge.
 
-Steps begin at the initial sensor baseline, save privately per user, and sync about once a minute. Distance is a stride-based estimate; workout minutes and calories are recorded by the user. Existing journal data is preserved. Reboot, force-stop, battery controls and process death can interrupt counting; reopen the app to resume. Sensor batches are assigned to delivery hour. No reboot receiver or background-start bypass.
-
-## Validation
-GitHub Actions compiles the APK. Physical-phone installation, permission denial, pause/resume, account switching and locked-screen counting must be verified on a real device.
+Build using JDK 17, Gradle 8.11.1, SDK 36. GitHub Actions builds and runs unit tests, verifies debug signing and publishes a downloadable build artifact. Debug certificates may differ from earlier versions. A mismatched signing key prevents a safe in-place install; keep existing APK and records. Real-device Health Connect grant/revoke, background scheduling and compatibility remain device-dependent.
