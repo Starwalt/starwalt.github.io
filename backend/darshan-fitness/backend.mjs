@@ -12,9 +12,7 @@ export function validJournal(s){
 }
 export function validDeviceActivity(b){if(!b||typeof b.deviceId!=='string'||! /^[a-zA-Z0-9-]{16,80}$/.test(b.deviceId)||!['phone_sensor','health_connect'].includes(b.source)||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||!Number.isFinite(Date.parse(b.date))||new Date(b.date).toISOString().slice(0,10)!==b.date||Date.parse(b.date)>Date.now()+86400000||Date.parse(b.date)<946684800000||!Number.isFinite(b.updatedAt)||b.updatedAt<946684800000||b.updatedAt>Date.now()+86400000||!Array.isArray(b.hours)||b.hours.length!==24||!b.hours.every(x=>Number.isInteger(x)&&x>=0&&x<=200000))return false;const bounds={steps:[0,200000],activeMinutes:[0,1440],activeCalories:[0,20000],totalCalories:[0,30000],distanceKm:[0,1000]};return (b.source!=='phone_sensor'||Number.isInteger(b.steps))&&Object.keys(bounds).some(k=>b[k]!==undefined&&b[k]!==null)&&Object.entries(bounds).every(([k,[a,z]])=>b[k]===undefined||b[k]===null||(Number.isFinite(b[k])&&b[k]>=a&&b[k]<=z&&(k!=='steps'||Number.isInteger(b[k]))))}
 export function makeHandler(env,fetcher=fetch){
- const origin='https://darshan-eeshwar.github.io';
- const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS','Access-Control-Allow-Headers':'content-type,x-fitness-session','Access-Control-Max-Age':'600','Vary':'Origin'};
- const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+ const allowedOrigins=new Set(['https://darshan-eeshwar.github.io','https://starwalt.github.io']);
  async function db(path,method='GET',body,prefer='return=representation'){
   const r=await fetcher(env.url+'/rest/v1/'+path,{method,headers:{apikey:env.key,Authorization:'Bearer '+env.key,'Content-Type':'application/json',Prefer:prefer},body:body?JSON.stringify(body):undefined});let b;try{b=await r.json()}catch{b=null}if(!r.ok){if(b?.code==='23505')fail(409,'That username is unavailable. Please choose another.');fail(503,'Cloud storage is unavailable. Please retry.')}return b;
  }
@@ -22,8 +20,12 @@ export function makeHandler(env,fetcher=fetch){
  async function body(req){if(!req.headers.get('content-type')?.startsWith('application/json'))fail(415,'Send JSON data.');if(Number(req.headers.get('content-length')||0)>1500000)fail(413,'Journal is too large.');const raw=await req.text();if(raw.length>1500000)fail(413,'Journal is too large. Export a backup and reduce older entries.');try{return JSON.parse(raw)}catch{fail(400,'Invalid JSON.')}}
  async function session(req){const token=req.headers.get('x-fitness-session')||'';if(!/^[a-f0-9]{64}$/.test(token))fail(401,'This device needs a new private session.');const rows=await db('df_sessions?token_hash=eq.'+await sha(token)+'&expires_at=gt.'+Date.now()+'&select=account_id,auth_version');if(!rows?.length)fail(401,'This device session expired.');const a=(await db('df_accounts?id=eq.'+rows[0].account_id+'&select=id,username,auth_version'))[0];if(!a||a.auth_version!==rows[0].auth_version)fail(401,'This device needs a new private session.');return a}
  async function newSession(id,version){const token=random();await db('df_sessions','POST',{token_hash:await sha(token),account_id:id,auth_version:version,expires_at:Date.now()+7*86400000});return token}
- return async function handle(req){try{
-  if(req.headers.get('origin')!==origin)return new Response('Origin not allowed',{status:403});
+ return async function handle(req){
+  const origin=req.headers.get('origin');
+  if(!allowedOrigins.has(origin))return new Response('Origin not allowed',{status:403,headers:{'Vary':'Origin'}});
+ const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS','Access-Control-Allow-Headers':'content-type,x-fitness-session','Access-Control-Max-Age':'600','Vary':'Origin'};
+ const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  try{
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   const url=new URL(req.url),path=url.pathname.split('/darshan-fitness-api')[1]||'/',method=req.method;
   if(!env.url||!env.key)fail(503,'Backend configuration is unavailable.');
