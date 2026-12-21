@@ -67,3 +67,12 @@ assert.notEqual(tables.df_accounts[0].password_hash,'new-test-password-123');ass
 for(let n=0;n<11;n++)await req('/api/auth/login',{method:'POST',data:{username:'test_missing',password:'incorrect-test-password'}});
 assert.equal((await req('/api/auth/login',{method:'POST',data:{username:'test_missing',password:'incorrect-test-password'}})).status,429);
 console.log('PASS: Password-free device sessions and isolation, device sync/upsert/account isolation/invalid data, routine and journal round-trip, invalid routine rejection, invalid feature rejection, backward compatibility, CORS restriction, legacy username/password compatibility, hashed credentials, session isolation/revocation, per-user persistence, input validation, concurrency conflict, password change and rate limiting. Mock REST only; live smoke test still required.');
+
+// Both official fitness sites must pass CORS; unrelated origins stay blocked.
+for(const origin of ['https://darshan-eeshwar.github.io','https://starwalt.github.io']){
+ const preflight=await req('/api/auth/device',{method:'OPTIONS',origin});assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),origin);
+ const health=await req('/health',{origin});assert.equal(health.status,200);assert.equal(health.headers.get('access-control-allow-origin'),origin);
+ assert.equal((await req('/api/journal',{origin})).status,401);
+}
+assert.equal((await req('/api/auth/device',{method:'OPTIONS',origin:'https://untrusted.invalid'})).status,403);
+console.log('PASS: official-origin CORS allowlist and unauthenticated journal protection');
