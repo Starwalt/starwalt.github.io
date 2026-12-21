@@ -1,0 +1,36 @@
+name: Publish verified Fitness 2.0 APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-fitness-v2.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: Darshan-Fitness-APK
+          repository: Starwalt/starwalt.github.io
+          run-id: 50818565915
+          github-token: ${{ github.token }}
+          path: verified-apk
+      - name: Verify exact approved artifact and publish without replacing v1
+        run: |
+          echo 'ba26535e9c0fee40d5b37475c3e20d16416398bc75e243f72dc2099109ccc5cd  verified-apk/Darshan-Fitness.apk' | sha256sum -c -
+          cp verified-apk/Darshan-Fitness.apk fitness/downloads/darshan-fitness-v2.apk
+          printf '%s  %s\n' 'ba26535e9c0fee40d5b37475c3e20d16416398bc75e243f72dc2099109ccc5cd' 'darshan-fitness-v2.apk' > fitness/downloads/darshan-fitness-v2.sha256
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fitness/downloads/darshan-fitness-v2.apk fitness/downloads/darshan-fitness-v2.sha256
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish verified Darshan Fitness 2.0 APK"
+          git pull --rebase origin main
+          git push origin HEAD:main
