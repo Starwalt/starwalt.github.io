@@ -1,0 +1,60 @@
+name: Publish verified IMPA Fitness 2.1 APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-impa-fitness-v2.1.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Wait for the exact v2.1 build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch 50864325551 --repo Starwalt/starwalt.github.io --exit-status --interval 10
+          test "$(gh run view 50864325551 --repo Starwalt/starwalt.github.io --json headSha --jq .headSha)" = "38426e89388d5f8c1576d725c06be22e1235f183"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Darshan-Fitness-APK
+          repository: Starwalt/starwalt.github.io
+          run-id: 50864325551
+          github-token: ${{ github.token }}
+          path: verified-apk
+      - name: Verify and publish renamed APK, retaining prior versions
+        run: |
+          set -euo pipefail
+          sha="$(sha256sum verified-apk/Darshan-Fitness.apk | cut -d' ' -f1)"
+          expected="$(awk '{print $1}' verified-apk/SHA256SUMS.txt)"
+          test "$sha" = "$expected"
+          cp verified-apk/Darshan-Fitness.apk fitness/downloads/impa-vellore-fitness-v2.1.apk
+          printf '%s  %s\n' "$sha" 'impa-vellore-fitness-v2.1.apk' > fitness/downloads/impa-vellore-fitness-v2.1.sha256
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          for name in ('fitness/index.html','fitness/android.html'):
+              p=Path(name)
+              s=p.read_text()
+              s=s.replace('./downloads/darshan-fitness-v2.apk" download>Download Android APK','./downloads/impa-vellore-fitness-v2.1.apk" download>Download Android APK')
+              s=s.replace('Download Android APK v2.0','Download Android APK v2.1').replace('Download Android APK · v2.0','Download Android APK · v2.1')
+              s=s.replace('./downloads/darshan-fitness-v2.sha256','./downloads/impa-vellore-fitness-v2.1.sha256')
+              s=s.replace('Legacy v1.1 APK</a>','Legacy v1.1 APK</a> · <a href="./downloads/darshan-fitness-v2.apk" download>Previous v2.0 APK</a>')
+              p.write_text(s)
+          p=Path('fitness/downloads/android-version.json')
+          sha=Path('fitness/downloads/impa-vellore-fitness-v2.1.sha256').read_text().split()[0]
+          p.write_text(json.dumps(dict(version='2.1',build='38426e89388d5f8c1576d725c06be22e1235f183',type='Android test build',apk='impa-vellore-fitness-v2.1.apk',sha256=sha))+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fitness/index.html fitness/android.html fitness/downloads/android-version.json fitness/downloads/impa-vellore-fitness-v2.1.apk fitness/downloads/impa-vellore-fitness-v2.1.sha256
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish verified IMPA Vellore Fitness 2.1 APK"
+          git pull --rebase origin main
+          git push origin HEAD:main
