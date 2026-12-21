@@ -17,7 +17,7 @@
 <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
 <queries><package android:name="com.google.android.apps.healthdata"/></queries>
 <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false"/>
-<application android:label="Darshan Eeshwar Fitness" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
+<application android:label="IMPA Vellore Fitness App" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
 <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 <service android:name=".StepService" android:exported="false" android:foregroundServiceType="health" android:stopWithTask="false"/>
 <activity android:name=".HealthPrivacyActivity" android:exported="true"><intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/></intent-filter></activity>

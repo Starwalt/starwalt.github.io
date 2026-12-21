@@ -27,7 +27,7 @@ class StepService:Service(),SensorEventListener {
   val nm=getSystemService(NotificationManager::class.java);nm.createNotificationChannel(NotificationChannel("steps","Automatic steps",NotificationManager.IMPORTANCE_LOW))
   val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   val stop=PendingIntent.getService(this,1,Intent(this,StepService::class.java).setAction("STOP"),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-  val n=Notification.Builder(this,"steps").setContentTitle("Darshan Fitness is counting steps").setContentText("Phone step sensor active. Tap to view progress.").setSmallIcon(android.R.drawable.ic_menu_compass).setContentIntent(open).setOngoing(true).addAction(Notification.Action.Builder(null,"Pause",stop).build()).build()
+  val n=Notification.Builder(this,"steps").setContentTitle("IMPA Vellore Fitness App is counting steps").setContentText("Phone step sensor active. Tap to view progress.").setSmallIcon(android.R.drawable.ic_menu_compass).setContentIntent(open).setOngoing(true).addAction(Notification.Action.Builder(null,"Pause",stop).build()).build()
   try{
    if(Build.VERSION.SDK_INT>=34)startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)else startForeground(1,n)
    if(!running||scope!=account){manager.unregisterListener(this);scope=account;raw=-1f;lastDate="";if(!manager.registerListener(this,sensor,SensorManager.SENSOR_DELAY_NORMAL)){message="Sensor could not start.";stopSelf();return START_NOT_STICKY}}
