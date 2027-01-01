@@ -27,5 +27,7 @@ function logout(){const old=session;session=null;if(old)request('/auth/v1/logout
 async function inbox(){const a=requireSession();return await request('/rest/v1/starwalt_enquiries?select=id,created_at,alias,email,request_type,message,consent,reviewed&order=created_at.desc&limit=200','GET',undefined,a.token)}
 async function review(id){const a=requireSession();const rows=await request('/rest/v1/starwalt_enquiries?id=eq.'+encodeURIComponent(id),'PATCH',{reviewed:true},a.token,'return=representation');if(rows?.length!==1)throw Error('Enquiry not available.')}
 async function remove(id){const a=requireSession();const rows=await request('/rest/v1/starwalt_enquiries?id=eq.'+encodeURIComponent(id),'DELETE',undefined,a.token,'return=representation');if(rows?.length!==1)throw Error('Enquiry not available.')}
-root.StarwaltCloud={activate,signIn,load,create,save,logout,inbox,review,remove};
+async function waInbox(){const a=requireSession();return request('/rest/v1/starwalt_wa_inbox?select=*&order=created_at.desc&limit=100','GET',undefined,a.token)}
+async function waAction(body){const a=requireSession();const r=await fetch(URL+'/functions/v1/starwalt-whatsapp-agent',{method:'POST',headers:{apikey:API,Authorization:'Bearer '+a.token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});const data=await r.json().catch(()=>null);if(!r.ok)throw Error(data?.error||'WhatsApp agent request failed.');return data;}
+root.StarwaltCloud={activate,signIn,load,create,save,logout,inbox,review,remove,waInbox,waAction};
 })(globalThis);
